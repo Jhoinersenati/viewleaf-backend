@@ -1,14 +1,17 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { Especie } from './especies/entities/especie.entity';
+import { EspeciesModule } from './especies/especies.module'; // <--- Agrega esta importación
 
 @Module({
   imports: [
     TypeOrmModule.forRoot({
       type: 'sqlite',
       database: 'viewleaf_db.sqlite',
-      entities: [__dirname + '/**/*.entity{.ts,.js}'],
-      synchronize: true, // Esto crea las tablas automáticamente al iniciar
+      entities: [Especie],
+      synchronize: true, 
     }),
+    EspeciesModule, // <--- Agrega esta línea aquí
   ],
 })
 export class AppModule {}
