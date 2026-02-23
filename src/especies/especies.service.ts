@@ -1,26 +1,23 @@
 import { Injectable } from '@nestjs/common';
-import { CreateEspecyDto } from './dto/create-especy.dto';
-import { UpdateEspecyDto } from './dto/update-especy.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Especie } from './entities/especie.entity'; // Asegúrate que la ruta sea correcta
 
 @Injectable()
 export class EspeciesService {
-  create(createEspecyDto: CreateEspecyDto) {
-    return 'This action adds a new especy';
-  }
+  constructor(
+    @InjectRepository(Especie)
+    private especiesRepository: Repository<Especie>,
+  ) {}
 
+  // Ahora este método sí buscará en SQLite
   findAll() {
-    return `This action returns all especies`;
+    return this.especiesRepository.find();
   }
 
   findOne(id: number) {
-    return `This action returns a #${id} especy`;
+    return this.especiesRepository.findOneBy({ id_especie: id });
   }
 
-  update(id: number, updateEspecyDto: UpdateEspecyDto) {
-    return `This action updates a #${id} especy`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} especy`;
-  }
+  // Los demás métodos (create, update, remove) los podemos implementar luego
 }
