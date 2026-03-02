@@ -4,6 +4,7 @@ import { CreateIdentificacionDto } from './dto/create-identificacion.dto';
 import { CreateTaxonomiaDto } from './dto/create-taxonomia.dto';
 import { CreateOtrasEspeciesDto } from './dto/create-otras-especies.dto';
 import { CreateUsuarioDto } from './dto/create-usuario.dto'; // <--- IMPORTACIÓN NECESARIA
+import { LoginUsuarioDto } from './dto/login-usuario.dto';
 
 @Controller('especies')
 export class EspeciesController {
@@ -61,5 +62,9 @@ export class EspeciesController {
   @Post('usuario') // Esto habilita la ruta http://localhost:3000/especies/usuario
   registrarUsuario(@Body() createUsuarioDto: CreateUsuarioDto) {
     return this.especiesService.createUsuario(createUsuarioDto);
+  }
+  @Post('login') // <--- Esta es la ruta que te falta activar
+  login(@Body() loginDto: LoginUsuarioDto) {
+    return this.especiesService.login(loginDto);
   }
 }
