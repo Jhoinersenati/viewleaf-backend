@@ -6,6 +6,7 @@ import { Identificacion } from './entities/identificacion.entity';
 import { Taxonomia } from './entities/taxonomia.entity';
 import { OtrasEspecies } from './entities/otras-especies.entity';
 import { CreateIdentificacionDto } from './dto/create-identificacion.dto';
+import { CreateTaxonomiaDto } from './dto/create-taxonomia.dto'; // Asegúrate de importar tu DTO
 
 @Injectable()
 export class EspeciesService {
@@ -20,16 +21,18 @@ export class EspeciesService {
     private readonly otrasEspeciesRepository: Repository<OtrasEspecies>,
   ) {}
 
+  // --- ESPECIES ---
   async findAll() {
-    return await this.especiesRepository.find();
+    return await this.especiesRepository.find({ relations: ['taxonomia'] });
   }
 
   async findOne(id: number) {
     const especie = await this.especiesRepository.findOneBy({ id_especie: id });
-    if (!especie) throw new NotFoundException(`Especie ${id} no encontrada`);
+    if (!especie) throw new NotFoundException(`Especie con ID ${id} no encontrada`);
     return especie;
   }
 
+  // --- IDENTIFICACIONES (REGISTRO DE CAMPO IIAP) ---
   async createIdentificacion(dto: CreateIdentificacionDto) {
     const nueva = this.identificacionRepository.create({
       ...dto,
@@ -42,20 +45,25 @@ export class EspeciesService {
     return await this.identificacionRepository.find({ relations: ['especie'] });
   }
 
+  // --- TAXONOMIA (LA PRIMERA TABLA) ---
   async findAllTaxonomias() {
     return await this.taxonomiaRepository.find();
   }
 
-  async createTaxonomia(data: Partial<Taxonomia>) {
-    const nueva = this.taxonomiaRepository.create(data);
-    return await this.taxonomiaRepository.save(nueva);
+  async createTaxonomia(dto: CreateTaxonomiaDto) {
+    // Usamos el DTO directamente; TypeORM se encargará de mapear los campos
+    const nuevaTaxonomia = this.taxonomiaRepository.create(dto);
+    
+    // Guardamos en la base de datos SQLite
+    return await this.taxonomiaRepository.save(nuevaTaxonomia);
   }
 
+  // --- OTRAS ESPECIES (LA SEGUNDA TABLA) ---
   async findAllOtrasEspecies() {
     return await this.otrasEspeciesRepository.find();
   }
 
-  async createOtrasEspecies(data: Partial<OtrasEspecies>) {
+  async createOtrasEspecies(data: any) {
     const nueva = this.otrasEspeciesRepository.create(data);
     return await this.otrasEspeciesRepository.save(nueva);
   }

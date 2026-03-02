@@ -1,6 +1,8 @@
 import { Controller, Get, Post, Body, Param } from '@nestjs/common';
 import { EspeciesService } from './especies.service';
 import { CreateIdentificacionDto } from './dto/create-identificacion.dto';
+import { CreateTaxonomiaDto } from './dto/create-taxonomia.dto'; // <--- Importación clave
+import { CreateOtrasEspeciesDto } from './dto/create-otras-especies.dto';
 
 @Controller('especies')
 export class EspeciesController {
@@ -39,8 +41,9 @@ export class EspeciesController {
   }
 
   @Post('taxonomia')
-  createTax(@Body() data: any) {
-    return this.especiesService.createTaxonomia(data);
+  // Usamos el DTO en lugar de 'any' para capturar los datos correctamente
+  createTax(@Body() createTaxonomiaDto: CreateTaxonomiaDto) {
+    return this.especiesService.createTaxonomia(createTaxonomiaDto);
   }
 
   // --- OTRAS ESPECIES (LA SEGUNDA) ---
@@ -50,7 +53,9 @@ export class EspeciesController {
   }
 
   @Post('otras-especies')
+  // También puedes crear un DTO para OtrasEspecies para mayor seguridad
   createOtras(@Body() data: any) {
     return this.especiesService.createOtrasEspecies(data);
   }
+  
 }
