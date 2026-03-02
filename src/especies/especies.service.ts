@@ -5,10 +5,11 @@ import { Especie } from './entities/especie.entity';
 import { Identificacion } from './entities/identificacion.entity';
 import { Taxonomia } from './entities/taxonomia.entity';
 import { OtrasEspecies } from './entities/otras-especies.entity';
-import { CreateIdentificacionDto } from './dto/create-identificacion.dto';
-import { CreateTaxonomiaDto } from './dto/create-taxonomia.dto'; // Asegúrate de importar tu DTO
 import { Usuario } from './entities/usuario.entity';
+import { CreateIdentificacionDto } from './dto/create-identificacion.dto';
+import { CreateTaxonomiaDto } from './dto/create-taxonomia.dto';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
+import { LoginUsuarioDto } from './dto/login-usuario.dto';
 
 @Injectable()
 export class EspeciesService {
@@ -25,7 +26,39 @@ export class EspeciesService {
     private readonly usuarioRepository: Repository<Usuario>,
   ) {}
 
+  // --- USUARIOS & AUTH ---
+
+  async createUsuario(dto: CreateUsuarioDto) {
+    const nuevoUsuario = this.usuarioRepository.create(dto);
+    return await this.usuarioRepository.save(nuevoUsuario);
+  }
+
+  async login(dto: LoginUsuarioDto) {
+    const usuario = await this.usuarioRepository.findOneBy({ 
+      email: dto.email,
+      clave: dto.clave 
+    });
+
+    if (!usuario) {
+      throw new NotFoundException('Credenciales incorrectas o usuario no encontrado');
+    }
+
+    return {
+      message: 'Login exitoso',
+      usuario: {
+        id_usuario: usuario.id_usuario,
+        nombre: usuario.nombre,
+        email: usuario.email
+      }
+    }; // Llave de cierre corregida
+  }
+
+  async findByEmail(email: string) {
+    return await this.usuarioRepository.findOneBy({ email });
+  }
+
   // --- ESPECIES ---
+
   async findAll() {
     return await this.especiesRepository.find({ relations: ['taxonomia'] });
   }
@@ -36,7 +69,8 @@ export class EspeciesService {
     return especie;
   }
 
-  // --- IDENTIFICACIONES (REGISTRO DE CAMPO IIAP) ---
+  // --- IDENTIFICACIONES (REGISTRO IIAP) ---
+
   async createIdentificacion(dto: CreateIdentificacionDto) {
     const nueva = this.identificacionRepository.create({
       ...dto,
@@ -49,20 +83,19 @@ export class EspeciesService {
     return await this.identificacionRepository.find({ relations: ['especie'] });
   }
 
-  // --- TAXONOMIA (LA PRIMERA TABLA) ---
+  // --- TAXONOMIA ---
+
   async findAllTaxonomias() {
     return await this.taxonomiaRepository.find();
   }
 
   async createTaxonomia(dto: CreateTaxonomiaDto) {
-    // Usamos el DTO directamente; TypeORM se encargará de mapear los campos
     const nuevaTaxonomia = this.taxonomiaRepository.create(dto);
-    
-    // Guardamos en la base de datos SQLite
     return await this.taxonomiaRepository.save(nuevaTaxonomia);
   }
 
-  // --- OTRAS ESPECIES (LA SEGUNDA TABLA) ---
+  // --- OTRAS ESPECIES ---
+
   async findAllOtrasEspecies() {
     return await this.otrasEspeciesRepository.find();
   }
@@ -70,15 +103,5 @@ export class EspeciesService {
   async createOtrasEspecies(data: any) {
     const nueva = this.otrasEspeciesRepository.create(data);
     return await this.otrasEspeciesRepository.save(nueva);
-  }
-  // REGISTRO DE USUARIO
-  async createUsuario(dto: CreateUsuarioDto) {
-    const nuevoUsuario = this.usuarioRepository.create(dto);
-    return await this.usuarioRepository.save(nuevoUsuario);
-  }
-
-  // BUSCAR PARA LOGIN
-  async findByEmail(email: string) {
-    return await this.usuarioRepository.findOneBy({ email });
   }
 }
