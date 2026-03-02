@@ -6,14 +6,13 @@ import { CreateIdentificacionDto } from './dto/create-identificacion.dto';
 export class EspeciesController {
   constructor(private readonly especiesService: EspeciesService) {}
 
-  // 1. Obtener todas las especies (para el listado en Kotlin)
+  // --- ESPECIES ---
   @Get()
   findAll() {
     return this.especiesService.findAll();
   }
 
-  // 2. Obtener una especie específica por ID
- @Get(':id')
+  @Get(':id')
   findOne(@Param('id') id: string) {
     const numericId = parseInt(id, 10);
     if (isNaN(numericId)) {
@@ -22,15 +21,36 @@ export class EspeciesController {
     return this.especiesService.findOne(numericId);
   }
 
-  // 3. Registrar una nueva identificación (Envío desde la App móvil)
+  // --- IDENTIFICACIONES ---
   @Post('registrar-identificacion')
   createIdentificacion(@Body() createIdentificacionDto: CreateIdentificacionDto) {
     return this.especiesService.createIdentificacion(createIdentificacionDto);
   }
 
-  // 4. Ver historial de identificaciones (Opcional)
   @Get('historial/identificaciones')
   findAllIdentificaciones() {
     return this.especiesService.findAllIdentificaciones();
+  }
+
+  // --- TAXONOMIA (LA PRIMERA) ---
+  @Get('taxonomias')
+  getTaxonomias() {
+    return this.especiesService.findAllTaxonomias();
+  }
+
+  @Post('taxonomia')
+  createTax(@Body() data: any) {
+    return this.especiesService.createTaxonomia(data);
+  }
+
+  // --- OTRAS ESPECIES (LA SEGUNDA) ---
+  @Get('otras-especies')
+  getOtrasEspecies() {
+    return this.especiesService.findAllOtrasEspecies();
+  }
+
+  @Post('otras-especies')
+  createOtras(@Body() data: any) {
+    return this.especiesService.createOtrasEspecies(data);
   }
 }

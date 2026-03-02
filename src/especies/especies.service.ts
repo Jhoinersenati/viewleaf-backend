@@ -3,6 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Especie } from './entities/especie.entity';
 import { Identificacion } from './entities/identificacion.entity';
+import { Taxonomia } from './entities/taxonomia.entity';
+import { OtrasEspecies } from './entities/otras-especies.entity';
 import { CreateIdentificacionDto } from './dto/create-identificacion.dto';
 
 @Injectable()
@@ -10,42 +12,51 @@ export class EspeciesService {
   constructor(
     @InjectRepository(Especie)
     private readonly especiesRepository: Repository<Especie>,
-    
     @InjectRepository(Identificacion)
     private readonly identificacionRepository: Repository<Identificacion>,
+    @InjectRepository(Taxonomia)
+    private readonly taxonomiaRepository: Repository<Taxonomia>,
+    @InjectRepository(OtrasEspecies)
+    private readonly otrasEspeciesRepository: Repository<OtrasEspecies>,
   ) {}
 
-  // 1. Obtener todas las especies (para el listado de la app)
-  async findAll(): Promise<Especie[]> {
+  async findAll() {
     return await this.especiesRepository.find();
   }
 
-  // 2. Buscar una especie por su ID
-  async findOne(id: number): Promise<Especie> {
+  async findOne(id: number) {
     const especie = await this.especiesRepository.findOneBy({ id_especie: id });
-    if (!especie) {
-      throw new NotFoundException(`La especie con ID ${id} no existe`);
-    }
+    if (!especie) throw new NotFoundException(`Especie ${id} no encontrada`);
     return especie;
   }
 
-  // 3. REGISTRAR IDENTIFICACIÓN (El método que faltaba)
   async createIdentificacion(dto: CreateIdentificacionDto) {
-    // Creamos la instancia con los datos del DTO
-    const nuevaIdentificacion = this.identificacionRepository.create({
+    const nueva = this.identificacionRepository.create({
       ...dto,
-      // Asignamos el ID de la especie para la relación en la base de datos
       especie: { id_especie: dto.id_especie_app } as any,
     });
-
-    // Guardamos en la tabla Identificacion de viewleaf_db.sqlite
-    return await this.identificacionRepository.save(nuevaIdentificacion);
+    return await this.identificacionRepository.save(nueva);
   }
 
-  // 4. Obtener el historial de identificaciones (opcional para la app)
   async findAllIdentificaciones() {
-    return await this.identificacionRepository.find({
-      relations: ['especie'], // Esto traerá también los datos de la planta asociada
-    });
+    return await this.identificacionRepository.find({ relations: ['especie'] });
+  }
+
+  async findAllTaxonomias() {
+    return await this.taxonomiaRepository.find();
+  }
+
+  async createTaxonomia(data: Partial<Taxonomia>) {
+    const nueva = this.taxonomiaRepository.create(data);
+    return await this.taxonomiaRepository.save(nueva);
+  }
+
+  async findAllOtrasEspecies() {
+    return await this.otrasEspeciesRepository.find();
+  }
+
+  async createOtrasEspecies(data: Partial<OtrasEspecies>) {
+    const nueva = this.otrasEspeciesRepository.create(data);
+    return await this.otrasEspeciesRepository.save(nueva);
   }
 }
