@@ -1,8 +1,9 @@
 import { Controller, Get, Post, Body, Param } from '@nestjs/common';
 import { EspeciesService } from './especies.service';
 import { CreateIdentificacionDto } from './dto/create-identificacion.dto';
-import { CreateTaxonomiaDto } from './dto/create-taxonomia.dto'; // <--- Importación clave
+import { CreateTaxonomiaDto } from './dto/create-taxonomia.dto';
 import { CreateOtrasEspeciesDto } from './dto/create-otras-especies.dto';
+import { CreateUsuarioDto } from './dto/create-usuario.dto'; // <--- IMPORTACIÓN NECESARIA
 
 @Controller('especies')
 export class EspeciesController {
@@ -34,28 +35,31 @@ export class EspeciesController {
     return this.especiesService.findAllIdentificaciones();
   }
 
-  // --- TAXONOMIA (LA PRIMERA) ---
+  // --- TAXONOMIA ---
   @Get('taxonomias')
   getTaxonomias() {
     return this.especiesService.findAllTaxonomias();
   }
 
   @Post('taxonomia')
-  // Usamos el DTO en lugar de 'any' para capturar los datos correctamente
   createTax(@Body() createTaxonomiaDto: CreateTaxonomiaDto) {
     return this.especiesService.createTaxonomia(createTaxonomiaDto);
   }
 
-  // --- OTRAS ESPECIES (LA SEGUNDA) ---
+  // --- OTRAS ESPECIES ---
   @Get('otras-especies')
   getOtrasEspecies() {
     return this.especiesService.findAllOtrasEspecies();
   }
 
   @Post('otras-especies')
-  // También puedes crear un DTO para OtrasEspecies para mayor seguridad
-  createOtras(@Body() data: any) {
-    return this.especiesService.createOtrasEspecies(data);
+  createOtras(@Body() createOtrasEspeciesDto: CreateOtrasEspeciesDto) {
+    return this.especiesService.createOtrasEspecies(createOtrasEspeciesDto);
   }
-  
+
+  // --- USUARIOS (REGISTRO) ---
+  @Post('usuario') // Esto habilita la ruta http://localhost:3000/especies/usuario
+  registrarUsuario(@Body() createUsuarioDto: CreateUsuarioDto) {
+    return this.especiesService.createUsuario(createUsuarioDto);
+  }
 }
