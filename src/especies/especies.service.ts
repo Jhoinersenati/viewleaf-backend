@@ -7,6 +7,8 @@ import { Taxonomia } from './entities/taxonomia.entity';
 import { OtrasEspecies } from './entities/otras-especies.entity';
 import { CreateIdentificacionDto } from './dto/create-identificacion.dto';
 import { CreateTaxonomiaDto } from './dto/create-taxonomia.dto'; // Asegúrate de importar tu DTO
+import { Usuario } from './entities/usuario.entity';
+import { CreateUsuarioDto } from './dto/create-usuario.dto';
 
 @Injectable()
 export class EspeciesService {
@@ -19,6 +21,8 @@ export class EspeciesService {
     private readonly taxonomiaRepository: Repository<Taxonomia>,
     @InjectRepository(OtrasEspecies)
     private readonly otrasEspeciesRepository: Repository<OtrasEspecies>,
+    @InjectRepository(Usuario)
+    private readonly usuarioRepository: Repository<Usuario>,
   ) {}
 
   // --- ESPECIES ---
@@ -66,5 +70,15 @@ export class EspeciesService {
   async createOtrasEspecies(data: any) {
     const nueva = this.otrasEspeciesRepository.create(data);
     return await this.otrasEspeciesRepository.save(nueva);
+  }
+  // REGISTRO DE USUARIO
+  async createUsuario(dto: CreateUsuarioDto) {
+    const nuevoUsuario = this.usuarioRepository.create(dto);
+    return await this.usuarioRepository.save(nuevoUsuario);
+  }
+
+  // BUSCAR PARA LOGIN
+  async findByEmail(email: string) {
+    return await this.usuarioRepository.findOneBy({ email });
   }
 }

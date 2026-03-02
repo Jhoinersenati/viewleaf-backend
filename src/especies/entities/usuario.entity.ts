@@ -1,4 +1,5 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
+import { Identificacion } from './identificacion.entity';
 
 @Entity('Usuario')
 export class Usuario {
@@ -18,5 +19,9 @@ export class Usuario {
   apellido: string;
 
   @Column({ default: 1 })
-  estado: number; // 1 para activo
+  estado: number;
+
+  // Relación: Un usuario puede realizar muchas identificaciones
+  @OneToMany(() => Identificacion, (identificacion) => identificacion.id_usuario)
+  identificaciones: Identificacion[];
 }
