@@ -13,9 +13,13 @@ export class EspeciesController {
   }
 
   // 2. Obtener una especie específica por ID
-  @Get(':id')
+ @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.especiesService.findOne(+id);
+    const numericId = parseInt(id, 10);
+    if (isNaN(numericId)) {
+      return { message: "El ID proporcionado no es un número válido" };
+    }
+    return this.especiesService.findOne(numericId);
   }
 
   // 3. Registrar una nueva identificación (Envío desde la App móvil)
