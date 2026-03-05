@@ -16,7 +16,13 @@ export class Usuario {
   nombre: string;
 
   @Column({ nullable: true })
-  apellido: string;
+  apellido_paterno: string;
+
+  @Column({ nullable: true })
+  apellido_materno: string;
+
+  @Column({ default: 1 })
+  id_avatar: number;
 
   @Column({ default: 1 })
   estado: number;

@@ -40,17 +40,30 @@ export class EspeciesService {
     });
 
     if (!usuario) {
-      throw new NotFoundException('Credenciales incorrectas o usuario no encontrado');
+      // Si no se encuentra, devolvemos un objeto que la App pueda interpretar como "No Registra"
+      return {
+        consultarusuario: [{
+          email: "No Registra",
+          password: "",
+          nombre: "",
+          apellido_paterno: "",
+          apellido_materno: "",
+          id_avatar: 1
+        }]
+      };
     }
 
     return {
-      message: 'Login exitoso',
-      usuario: {
+      consultarusuario: [{
         id_usuario: usuario.id_usuario,
+        email: usuario.email,
+        password: usuario.clave, // La App lo usa para el SQLite local
         nombre: usuario.nombre,
-        email: usuario.email
-      }
-    }; // Llave de cierre corregida
+        apellido_paterno: usuario.apellido_paterno || "",
+        apellido_materno: usuario.apellido_materno || "",
+        id_avatar: usuario.id_avatar || 1
+      }]
+    };
   }
 
   async findByEmail(email: string) {

@@ -58,12 +58,15 @@ export class EspeciesController {
     return this.especiesService.createOtrasEspecies(createOtrasEspeciesDto);
   }
 
-  // --- USUARIOS (REGISTRO) ---
-  @Post('usuario') // Esto habilita la ruta http://localhost:3000/especies/usuario
+  // --- USUARIOS (REGISTRO Y LOGIN COMPATIBLE CON APP) ---
+  @Post('usuario')
+  @Post('wsJSONRegistroUsuario') // Alias para compatibilidad
   registrarUsuario(@Body() createUsuarioDto: CreateUsuarioDto) {
     return this.especiesService.createUsuario(createUsuarioDto);
   }
-  @Post('login') // <--- Esta es la ruta que te falta activar
+
+  @Post('login') 
+  @Post('getUsuarioEmail') // Alias para compatibilidad con app_wsReadUsuario
   login(@Body() loginDto: LoginUsuarioDto) {
     return this.especiesService.login(loginDto);
   }
